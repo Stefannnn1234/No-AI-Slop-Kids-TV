@@ -169,7 +169,12 @@
   "color": "#FB8C00",
   "en": {
    "channel": "UC9trsD1jCTXXtN3xIOIU8gg"
-  }
+  },
+  "include": [
+   "tom & jerry",
+   "tom and jerry",
+   "scooby"
+  ]
  },
  {
   "title_en": "Looney Tunes",
