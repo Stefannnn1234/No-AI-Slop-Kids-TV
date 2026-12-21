@@ -1,0 +1,309 @@
+[
+ {
+  "title_en": "Peppa Pig",
+  "title_sr": "Pepa Prase",
+  "year": 2004,
+  "color": "#EC407A",
+  "en": {
+   "channel": "UCAOtE1V7Ots4DjM8JLlrYgg"
+  },
+  "sr": {
+   "channel": "UC3XpinF1iw7UB4trs6FbVlA"
+  }
+ },
+ {
+  "title_en": "Masha and the Bear",
+  "title_sr": "Maša i Medved",
+  "year": 2009,
+  "color": "#E53935",
+  "en": {
+   "playlist": "PL-yqdhzdKqQRAm93SDGOtPK8KIe2QZQTO"
+  },
+  "sr": {
+   "channel": "UChO3eCzGXd3ZsrtQUa3Zx-g"
+  }
+ },
+ {
+  "title_en": "Tayo the Little Bus",
+  "year": 2010,
+  "color": "#1E88E5",
+  "en": {
+   "channel": "UC9CsZoTaHZqZjnNZv7v3T1g"
+  }
+ },
+ {
+  "title_en": "The Fixies",
+  "title_sr": "Fiksizi",
+  "year": 2010,
+  "color": "#00897B",
+  "en": {
+   "channel": "UCnRuuiSVqDF2EmoYS7yE6ZA"
+  },
+  "sr": {
+   "channel": "UCkg6gI6LpqSEUnAgbahy3hg"
+  }
+ },
+ {
+  "title_en": "Robocar Poli",
+  "year": 2011,
+  "color": "#F4511E",
+  "en": {
+   "channel": "UCr-rCvgg21KqfrnGopaQeGw"
+  }
+ },
+ {
+  "title_en": "PAW Patrol",
+  "title_sr": "Patrolne šape",
+  "year": 2013,
+  "color": "#3949AB",
+  "en": {
+   "playlist": "PLU1E9f2XmDpb5E5mxC1Jlxj-oBsTnIlzR"
+  }
+ },
+ {
+  "title_en": "Super Wings",
+  "title_sr": "Super Wings",
+  "year": 2014,
+  "color": "#8E24AA",
+  "en": {
+   "channel": "UCLvjR-bH8y_XUqjavoPGgYw"
+  },
+  "sr": {
+   "channel": "UCJoGyQQrcYtFiiyk_3T5K2g"
+  }
+ },
+ {
+  "title_en": "Hey Duggee",
+  "year": 2014,
+  "color": "#43A047",
+  "en": {
+   "channel": "UCj_mFUb-47d9QNiJ5556LjQ"
+  }
+ },
+ {
+  "title_en": "Nicktoons",
+  "year": 0,
+  "color": "#F57F17",
+  "en": {
+   "channel": "UC74bcC7aGRNz4KoRpJsJNEw"
+  }
+ },
+ {
+  "title_en": "Booba",
+  "year": 2014,
+  "color": "#FB8C00",
+  "en": {
+   "channel": "UCn10d0rg2XcbS_k3MGucw-w"
+  },
+  "sr": {
+   "channel": "UCn10d0rg2XcbS_k3MGucw-w"
+  }
+ },
+ {
+  "title_en": "Shaun the Sheep",
+  "title_sr": "Šon Ovčica",
+  "year": 2007,
+  "color": "#43A047",
+  "en": {
+   "channel": "UCNnEOqN2qcxeSQzBimv7h7Q"
+  }
+ },
+ {
+  "title_en": "Mr. Bean",
+  "title_sr": "Mr. Bean",
+  "year": 2002,
+  "color": "#6D4C41",
+  "en": {
+   "channel": "UCkAGrHCLFmlK3H2kd6isipg"
+  }
+ },
+ {
+  "title_en": "Bob the Builder",
+  "title_sr": "Majstor Bob",
+  "year": 1999,
+  "color": "#F9A825",
+  "en": {
+   "channel": "UCXv3404_UQsWG46lTgx2MRQ"
+  }
+ },
+ {
+  "title_en": "Fireman Sam",
+  "title_sr": "Vatrogasac Sem",
+  "year": 1987,
+  "color": "#E53935",
+  "en": {
+   "channel": "UCAJetkuJ2zz92WOJCrQvfkw"
+  }
+ },
+ {
+  "title_en": "Postman Pat",
+  "title_sr": "Poštar Pat",
+  "year": 1981,
+  "color": "#1E88E5",
+  "en": {
+   "channel": "UCqrVPwN_DhavUC386xH9SDw"
+  }
+ },
+ {
+  "title_en": "Pingu",
+  "title_sr": "Pingu",
+  "year": 1990,
+  "color": "#00ACC1",
+  "en": {
+   "channel": "UCM88mtSE0zRTn5ae4EbYcuw"
+  }
+ },
+ {
+  "title_en": "Oggy and the Cockroaches",
+  "title_sr": "Ogi i žohari",
+  "year": 1998,
+  "color": "#039BE5",
+  "en": {
+   "channel": "UCNEKMkg_DG8eAyR1BNWsSvw"
+  }
+ },
+ {
+  "title_en": "Tom and Jerry / Scooby-Doo (WB Kids)",
+  "title_sr": "Tom i Džeri / Skubi Du (WB Kids)",
+  "year": 1940,
+  "color": "#FB8C00",
+  "en": {
+   "channel": "UC9trsD1jCTXXtN3xIOIU8gg"
+  }
+ },
+ {
+  "title_en": "Looney Tunes",
+  "title_sr": "Šašava družina",
+  "year": 1930,
+  "color": "#D81B60",
+  "en": {
+   "channel": "UCj7onCTsMykBHtpeiKGdxQg"
+  }
+ },
+ {
+  "title_en": "Pokémon",
+  "title_sr": "Pokemon",
+  "year": 1997,
+  "color": "#FDD835",
+  "en": {
+   "channel": "UC8wrbl5viYtQmRUgdFdf4ew"
+  }
+ },
+ {
+  "title_en": "Barbie",
+  "title_sr": "Barbi",
+  "year": 2010,
+  "color": "#EC407A",
+  "en": {
+   "channel": "UCadtap8RYMNy8w4K9lXhzpQ"
+  }
+ },
+ {
+  "title_en": "My Little Pony: Friendship Is Magic",
+  "title_sr": "Moj mali poni: Prijateljstvo je čarolija",
+  "year": 2010,
+  "color": "#AB47BC",
+  "en": {
+   "channel": "UC9qgVkKRZUXcgHdf35Z-8dw"
+  }
+ },
+ {
+  "title_en": "Pocoyo",
+  "title_sr": "Pokoyo",
+  "year": 2005,
+  "color": "#26A69A",
+  "en": {
+   "channel": "UCdknlZNiH-2VWrvjXkx9dJA"
+  }
+ },
+ {
+  "title_en": "Winx Club",
+  "title_sr": "Vinks Klub",
+  "year": 2004,
+  "color": "#7E57C2",
+  "en": {
+   "channel": "UCNq_98Jas6jHzbkPaI08cXQ"
+  }
+ },
+ {
+  "title_en": "Mia and me",
+  "title_sr": "Mia i ja",
+  "year": 2011,
+  "color": "#F06292",
+  "en": {
+   "channel": "UC-iO7T_pV8wu8wewk6BKm6Q"
+  }
+ },
+ {
+  "title_en": "Geronimo Stilton",
+  "title_sr": "Džeronimo Stilton",
+  "year": 2009,
+  "color": "#EF6C00",
+  "en": {
+   "channel": "UCkLpwj8k8Y8P-8REEh-aAcQ"
+  }
+ },
+ {
+  "title_en": "The Garfield Show",
+  "title_sr": "Garfild šou",
+  "year": 2008,
+  "color": "#FF7043",
+  "en": {
+   "channel": "UCgDFVgTnw_W5DftgN2NQApQ"
+  }
+ },
+ {
+  "title_en": "The Smurfs",
+  "title_sr": "Štrumpfovi",
+  "year": 1981,
+  "color": "#1976D2",
+  "en": {
+   "channel": "UCeY4C8Sbx8B4bIyREPSvORQ"
+  }
+ },
+ {
+  "title_en": "Totally Spies!",
+  "title_sr": "Špijunke",
+  "year": 2001,
+  "color": "#E91E63",
+  "en": {
+   "channel": "UCeuCusk31pZdvI8ap69A2DA"
+  }
+ },
+ {
+  "title_en": "Yakari",
+  "title_sr": "Jakari",
+  "year": 2005,
+  "color": "#8D6E63",
+  "en": {
+   "channel": "UCKGadXPmjwJ8x2J42zQqmXA"
+  }
+ },
+ {
+  "title_en": "Power Rangers",
+  "title_sr": "Moćni rendžeri",
+  "year": 1993,
+  "color": "#C62828",
+  "en": {
+   "channel": "UCpgxmlXoDtkYzRQ4cJgCT5A"
+  }
+ },
+ {
+  "title_en": "Beyblade",
+  "title_sr": "Bejblejd",
+  "year": 2001,
+  "color": "#455A64",
+  "en": {
+   "channel": "UCDrqiuwNRbEahL1UEB0hkKQ"
+  }
+ },
+ {
+  "title_en": "Teletubbies",
+  "title_sr": "Teletabisi",
+  "year": 1997,
+  "color": "#8E24AA",
+  "en": {
+   "playlist": "PLmdZ3yaBIVIVK79LpQPRDtoTBSGD0UX6J"
+  }
+ }
+]
