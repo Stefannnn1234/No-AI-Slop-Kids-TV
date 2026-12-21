@@ -45,9 +45,10 @@ enum EpisodeFilter {
     /// Drops Shorts and tiny clips and titles with an "exclude" word; keeps only "include" matches when set.
     /// A rule that would empty the list is ignored, so a wrong filter never leaves a show blank.
     static func apply(_ eps: [Episode], to show: Show) -> [Episode] {
+        let anyDuration = eps.contains { seconds($0.duration) != nil }
         var base = eps.filter { e in
             let t = e.title.lowercased()
-            guard let s = seconds(e.duration), s >= 60 else { return false }
+            if anyDuration { guard let s = seconds(e.duration), s >= 60 else { return false } }
             if t.contains("#shorts") || t.contains("#short") || t.contains("livestream")
                 || t.contains("live stream") || t.contains("24/7") { return false }
             return !show.exclude.contains { t.contains($0) }

@@ -89,15 +89,23 @@ final class Store: ObservableObject {
 enum YouTubeList {
     static let url = URL(string: "https://www.youtube.com/youtubei/v1/browse?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8")!
 
+    static var lastError = ""
+
     static func post(_ body: [String: Any]) async -> Any? {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", forHTTPHeaderField: "User-Agent")
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return try? JSONSerialization.jsonObject(with: data)
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code != 200 { lastError = "YouTube answered HTTP \(code)"; return nil }
+            return try? JSONSerialization.jsonObject(with: data)
+        } catch {
+            lastError = "Network error: \(error.localizedDescription)"
+            return nil
+        }
     }
 
     /// Walks any JSON shape collecting playlistVideoRenderer entries; returns a continuation token if found.
@@ -117,6 +125,14 @@ enum YouTubeList {
                 }
                 return nil
             }
+            if let l = o["lockupViewModel"] as? [String: Any],
+               (l["contentType"] as? String ?? "").contains("VIDEO"),
+               let id = l["contentId"] as? String,
+               id.range(of: "^[A-Za-z0-9_-]{11}$", options: .regularExpression) != nil {
+                let title = (((l["metadata"] as? [String: Any])?["lockupMetadataViewModel"] as? [String: Any])?["title"] as? [String: Any])?["content"] as? String ?? ""
+                out.append(Episode(id: id, title: title.isEmpty ? "Episode" : title, duration: findDuration(l) ?? ""))
+                return nil
+            }
             if let cc = o["continuationCommand"] as? [String: Any], let t = cc["token"] as? String, !t.isEmpty { token = t }
             for (_, v) in o { if let t = walk(v, &out) { token = t } }
         } else if let a = node as? [Any] {
@@ -125,7 +141,50 @@ enum YouTubeList {
         return token
     }
 
+    /// Finds a badge like "12:34" anywhere inside a node.
+    static func findDuration(_ node: Any?) -> String? {
+        if let s = node as? String {
+            return s.range(of: "^\\d{1,2}(:\\d{2}){1,2}$", options: .regularExpression) != nil ? s : nil
+        }
+        if let o = node as? [String: Any] { for (_, v) in o { if let d = findDuration(v) { return d } } }
+        if let a = node as? [Any] { for v in a { if let d = findDuration(v) { return d } } }
+        return nil
+    }
+
+    /// Fallback: the playlist's public RSS feed (latest 15 videos, no key needed).
+    static func rss(_ list: String) async -> [Episode] {
+        guard let u = URL(string: "https://www.youtube.com/feeds/videos.xml?playlist_id=\(list)"),
+              let (data, resp) = try? await URLSession.shared.data(from: u),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let xml = String(data: data, encoding: .utf8),
+              let entry = try? NSRegularExpression(pattern: "<entry>(.*?)</entry>", options: [.dotMatchesLineSeparators]),
+              let vid = try? NSRegularExpression(pattern: "<yt:videoId>([A-Za-z0-9_-]{11})</yt:videoId>"),
+              let ttl = try? NSRegularExpression(pattern: "<title>(.*?)</title>", options: [.dotMatchesLineSeparators])
+        else { return [] }
+        var out: [Episode] = []
+        let ns = xml as NSString
+        for m in entry.matches(in: xml, range: NSRange(location: 0, length: ns.length)) {
+            let block = ns.substring(with: m.range(at: 1)) as NSString
+            let r = NSRange(location: 0, length: block.length)
+            guard let v = vid.firstMatch(in: block as String, range: r) else { continue }
+            var title = ttl.firstMatch(in: block as String, range: r).map { block.substring(with: $0.range(at: 1)) } ?? "Episode"
+            for (a, b) in [("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">")] {
+                title = title.replacingOccurrences(of: a, with: b)
+            }
+            out.append(Episode(id: block.substring(with: v.range(at: 1)), title: title, duration: ""))
+        }
+        return out
+    }
+
     static func fetch(_ list: String, maxPages: Int = 9) async -> [Episode] {
+        let r = await fetchInnertube(list, maxPages: maxPages)
+        if !r.isEmpty { return r }
+        let f = await rss(list)
+        if f.isEmpty && lastError.isEmpty { lastError = "YouTube returned no videos for this list" }
+        return f
+    }
+
+    static func fetchInnertube(_ list: String, maxPages: Int) async -> [Episode] {
         let ctx: [String: Any] = ["client": ["clientName": "WEB", "clientVersion": "2.20240101.00.00", "hl": "en", "gl": "US"]]
         var out: [Episode] = []
         var token = walk(await post(["context": ctx, "browseId": "VL" + list]), &out)

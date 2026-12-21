@@ -21,8 +21,13 @@ struct EpisodesView: View {
                 ProgressView(store.lang == "sr" ? "Učitavam epizode..." : "Loading episodes...")
                     .tint(.white).foregroundStyle(.white)
             } else if episodes.isEmpty {
-                Text(store.lang == "sr" ? "Nema epizoda. Probaj ponovo kasnije." : "No episodes found. Try again later.")
-                    .foregroundStyle(.white)
+                VStack(spacing: 8) {
+                    Text(store.lang == "sr" ? "Nema epizoda. Probaj ponovo kasnije." : "No episodes found. Try again later.")
+                    if !YouTubeList.lastError.isEmpty {
+                        Text(YouTubeList.lastError).font(.footnote).foregroundStyle(.white.opacity(0.7))
+                    }
+                }
+                .foregroundStyle(.white).padding()
             } else {
                 ScrollView {
                     GlassGroup(spacing: 12) {
@@ -44,6 +49,7 @@ struct EpisodesView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task(id: list) {
             loading = true
+            YouTubeList.lastError = ""
             episodes = EpisodeFilter.apply(await YouTubeList.fetch(list), to: show)
             loading = false
         }
