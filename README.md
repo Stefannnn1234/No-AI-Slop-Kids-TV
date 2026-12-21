@@ -35,7 +35,7 @@ The built-in list only uses official channels run by the shows' own owners. Noth
 ## Platforms
 
 - **Android TV, Android phones and tablets**: the `app/` folder. One APK works on all of them: remote (D-pad) on TV, touch on phones and tablets.
-- **iPhone and iPad (iOS / iPadOS)**: the `ios/` folder. A native SwiftUI app. On iOS and iPadOS 26 and later it uses Apple's Liquid Glass. On iOS 17 to 25 it falls back to a frosted material.
+- **iPhone and iPad (iOS / iPadOS)**: the `ios/` folder. A native SwiftUI app. On iOS and iPadOS 26 and later it uses Apple's Liquid Glass. On iOS 17 and 18 it falls back to a frosted material.
 
 Same show list, same parents-only gate, same episode lists on every platform.
 
