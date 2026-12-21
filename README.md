@@ -45,3 +45,19 @@ The built-in list only uses official channels run by the shows' own owners. Noth
 ## Build it yourself
 
 Java, no AndroidX. minSdk 21, targetSdk 34, AGP 8.5.2, Gradle 8.7, Java 17. `gradle assembleRelease`, signed with the debug key for sideloading.
+
+## Legal
+
+**Not affiliated.** This is an independent, non-commercial hobby project. It is not affiliated with, endorsed by or sponsored by YouTube, Google, or the owner of any show, character, channel or brand mentioned or shown in it.
+
+**I don't own any of the shows.** All shows, characters, names, logos, thumbnails and videos are the property of their respective owners and are used here only to identify them. All trademarks and copyrights belong to those owners.
+
+**No content is hosted or distributed.** This repository contains only the app's source code and a list of links to official channels and playlists. It contains no video files, no thumbnails and no artwork. Videos are streamed on the viewer's device through YouTube's official embedded player, under YouTube's [Terms of Service](https://www.youtube.com/t/terms) and the channel owners' own settings. Thumbnails are loaded from YouTube at runtime and are not stored in this repo. If a channel owner disables embedding or removes a video, it simply stops playing.
+
+**Official sources only.** The built-in list only links to channels and playlists published by the rights holders themselves. Please do not use the "Add show", "Import file" or "Online list" features to add pirated, leaked or unauthorised re-uploads. What you add yourself is your own responsibility.
+
+**Personal use.** Meant for private, non-commercial use at home by a family. Don't use it to publicly perform, redistribute or monetise anyone's content, and don't strip or hide ads or otherwise work around the platform's rules.
+
+**Takedowns.** If you are a rights holder and want a show or link removed from the built-in list, open an issue on this repository and it will be removed.
+
+**No warranty, and not legal advice.** The software is provided "as is", without warranty of any kind (see the MIT License in `LICENSE`). The MIT License covers only the code written for this app, not any third-party show, name, logo or video. Nothing here is legal advice. Laws differ by country, so check the rules where you live.
