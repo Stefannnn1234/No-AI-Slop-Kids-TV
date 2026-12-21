@@ -12,12 +12,15 @@ targets:
   KidsTV:
     type: application
     platform: iOS
+    supportedDestinations: [iOS, macCatalyst]
     sources:
       - KidsTV
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.stefan.kidstv.ios
         TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Kids TV"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

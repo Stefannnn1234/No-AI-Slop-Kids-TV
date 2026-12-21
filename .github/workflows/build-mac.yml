@@ -1,0 +1,32 @@
+name: Build Mac
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/build-mac.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for Mac (Mac Catalyst, ad-hoc signed)
+        working-directory: ios
+        run: |
+          xcodebuild -project KidsTV.xcodeproj -scheme KidsTV -configuration Release \
+            -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES build
+      - name: Zip the app
+        working-directory: ios
+        run: |
+          ls build/Build/Products
+          ditto -c -k --keepParent build/Build/Products/Release-maccatalyst/KidsTV.app KidsTV-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KidsTV-mac
+          path: ios/KidsTV-mac.zip
