@@ -418,10 +418,16 @@ public class MainActivity extends Activity {
      */
     private static List<Ep> filterEpisodes(List<Ep> in, Show s) {
         List<Ep> base = new ArrayList<>();
+        boolean anyDur = false;
+        for (Ep e : in) {
+            if (seconds(e.dur) >= 0) {
+                anyDur = true;
+            }
+        }
         for (Ep e : in) {
             String t = e.title.toLowerCase(java.util.Locale.ROOT);
             int sec = seconds(e.dur);
-            if (sec < 60 || t.contains("#shorts") || t.contains("#short") || t.contains("livestream")
+            if ((anyDur && sec < 60) || t.contains("#shorts") || t.contains("#short") || t.contains("livestream")
                     || t.contains("live stream") || t.contains("24/7")) {
                 continue;
             }
@@ -1453,6 +1459,7 @@ public class MainActivity extends Activity {
 
     private void openEpisodes(Show s, final String listId) {
         curList = listId;
+        lastError = "";
         fromEpisodes = true;
         inEpisodes = true;
         home.setVisibility(View.GONE);
@@ -1490,7 +1497,8 @@ public class MainActivity extends Activity {
         eps.addAll(got);
         if (eps.isEmpty()) {
             TextView none = new TextView(this);
-            none.setText(isSr() ? "Nema epizoda. Probaj ponovo kasnije." : "No episodes found. Try again later.");
+            none.setText((isSr() ? "Nema epizoda. Probaj ponovo kasnije." : "No episodes found. Try again later.")
+                    + (lastError.isEmpty() ? "" : "\n" + lastError));
             none.setTextColor(Color.WHITE);
             none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
             epList.addView(none);
@@ -1630,12 +1638,74 @@ public class MainActivity extends Activity {
                 + "(KHTML, like Gecko) Chrome/120.0 Safari/537.36");
         c.getOutputStream().write(body.toString().getBytes("UTF-8"));
         if (c.getResponseCode() != 200) {
+            lastError = "YouTube answered HTTP " + c.getResponseCode();
             throw new java.io.IOException("HTTP " + c.getResponseCode());
         }
         InputStream in = c.getInputStream();
         String txt = readAll(in);
         in.close();
         return new JSONObject(txt);
+    }
+
+    private static String findDuration(Object node) {
+        if (node instanceof String) {
+            return ((String) node).matches("\\d{1,2}(:\\d{2}){1,2}") ? (String) node : null;
+        }
+        if (node instanceof JSONObject) {
+            JSONObject o = (JSONObject) node;
+            java.util.Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String d = findDuration(o.opt(it.next()));
+                if (d != null) {
+                    return d;
+                }
+            }
+        } else if (node instanceof JSONArray) {
+            JSONArray a = (JSONArray) node;
+            for (int i = 0; i < a.length(); i++) {
+                String d = findDuration(a.opt(i));
+                if (d != null) {
+                    return d;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String lastError = "";
+
+    /** Fallback: the playlist's public RSS feed (latest 15 videos). */
+    private static void fetchRss(String listId, List<Ep> out) {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                    "https://www.youtube.com/feeds/videos.xml?playlist_id=" + listId).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            if (c.getResponseCode() != 200) {
+                lastError = "RSS HTTP " + c.getResponseCode();
+                return;
+            }
+            InputStream in = c.getInputStream();
+            String xml = readAll(in);
+            in.close();
+            Matcher m = Pattern.compile("<entry>(.*?)</entry>", Pattern.DOTALL).matcher(xml);
+            while (m.find()) {
+                String b = m.group(1);
+                Matcher v = Pattern.compile("<yt:videoId>([A-Za-z0-9_-]{11})</yt:videoId>").matcher(b);
+                Matcher t = Pattern.compile("<title>(.*?)</title>", Pattern.DOTALL).matcher(b);
+                if (!v.find()) {
+                    continue;
+                }
+                Ep e = new Ep();
+                e.id = v.group(1);
+                e.title = t.find() ? t.group(1).replace("&amp;", "&").replace("&quot;", "\"")
+                        .replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">") : "Episode";
+                e.dur = "";
+                out.add(e);
+            }
+        } catch (Exception ex) {
+            lastError = "Network error: " + ex.getMessage();
+        }
     }
 
     /** Collects playlistVideoRenderer entries and the continuation token from any JSON shape. */
@@ -1665,6 +1735,21 @@ public class MainActivity extends Activity {
                     e.dur = l != null ? l.optString("simpleText", "") : "";
                     out.add(e);
                 }
+                return null;
+            }
+            JSONObject lk = o.optJSONObject("lockupViewModel");
+            if (lk != null && lk.optString("contentType", "").contains("VIDEO")
+                    && lk.optString("contentId", "").matches("[A-Za-z0-9_-]{11}")) {
+                Ep e = new Ep();
+                e.id = lk.optString("contentId");
+                JSONObject md = lk.optJSONObject("metadata");
+                JSONObject lm = md == null ? null : md.optJSONObject("lockupMetadataViewModel");
+                JSONObject tt = lm == null ? null : lm.optJSONObject("title");
+                String title = tt == null ? "" : tt.optString("content", "");
+                e.title = title.isEmpty() ? "Episode" : title;
+                String d = findDuration(lk);
+                e.dur = d == null ? "" : d;
+                out.add(e);
                 return null;
             }
             JSONObject cc = o.optJSONObject("continuationCommand");
@@ -1697,6 +1782,13 @@ public class MainActivity extends Activity {
     }
 
     private static void fetchPlaylist(String listId, List<Ep> out, int maxPages) {
+        fetchInnertube(listId, out, maxPages);
+        if (out.isEmpty()) {
+            fetchRss(listId, out);
+        }
+    }
+
+    private static void fetchInnertube(String listId, List<Ep> out, int maxPages) {
         try {
             JSONObject client = new JSONObject().put("clientName", "WEB")
                     .put("clientVersion", "2.20240101.00.00").put("hl", "en").put("gl", "US");
