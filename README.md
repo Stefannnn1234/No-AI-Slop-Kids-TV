@@ -28,11 +28,20 @@ All of these are behind the parents-only question:
 
 The built-in list only uses official channels run by the shows' own owners. Nothing here ships pirated or fan re-uploaded episodes, and you should only add sources you are allowed to watch.
 
+## Platforms
+
+- **Android TV, Android phones and tablets**: the `app/` folder. One APK works on all of them: remote (D-pad) on TV, touch on phones and tablets.
+- **iPhone and iPad (iOS / iPadOS)**: the `ios/` folder. A native SwiftUI app. On iOS and iPadOS 26 and later it uses Apple's Liquid Glass. On iOS 17 to 25 it falls back to a frosted material.
+
+Same show list, same parents-only gate, same episode lists on every platform.
+
 ## Install (sideload)
 
-1. Push to this repo. GitHub Actions builds the APK (Actions tab, latest run, `KidsTV-apk` artifact).
-2. Copy the APK to the TV or tablet and install it (allow "install unknown apps").
-3. Open **Kids TV** from the launcher.
+**Android:** open the Actions tab, run "Build APK", download the `KidsTV-apk` artifact, copy the APK to the device and install it (allow "install unknown apps"). Open **Kids TV** from the launcher.
+
+**iPhone / iPad:** open the Actions tab, run "Build iOS", download the `KidsTV-ipa` artifact. The .ipa is unsigned, so install it with a sideloading tool that signs it with your own Apple ID (for example AltStore or Sideloadly). Free Apple IDs need re-signing every 7 days.
+
+On iPhone and iPad, turn on **Guided Access** (Settings > Accessibility) so a child can't leave the app.
 
 ## Honest limitations
 
