@@ -24,6 +24,10 @@ All of these are behind the parents-only question:
 - **Online list**: host that same file somewhere public (for example a GitHub gist raw link). The app re-downloads it every time it starts, so you can change the list from anywhere without being on the same wifi.
 - Share a link to the app from another app and it opens the add dialog.
 
+## Episode filtering
+
+Many shows point at a whole official channel, so the app filters the episode list: it drops Shorts, anything under a minute, live streams, and videos with no length. A show in the list can also have `"include"` words (keep only titles containing one of them) and `"exclude"` words (drop titles containing any), for example `"include": ["tom & jerry", "scooby"]`. If a rule would leave a show with nothing, it is ignored for that show. The episodes you see are exactly the ones that play, in that order.
+
 ## Where the shows come from
 
 The built-in list only uses official channels run by the shows' own owners. Nothing here ships pirated or fan re-uploaded episodes, and you should only add sources you are allowed to watch.

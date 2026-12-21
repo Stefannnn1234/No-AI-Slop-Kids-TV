@@ -9,6 +9,8 @@ struct Show: Identifiable, Hashable {
     let listEn: String?
     let listSr: String?
     let custom: Bool
+    var include: [String] = []
+    var exclude: [String] = []
 
     func title(_ lang: String) -> String { lang == "sr" ? titleSr : titleEn }
     func list(_ lang: String) -> String? { lang == "sr" ? listSr : listEn }
@@ -27,6 +29,34 @@ struct Episode: Identifiable, Hashable {
     let id: String
     let title: String
     let duration: String
+}
+
+enum EpisodeFilter {
+    static func seconds(_ d: String) -> Int? {
+        if d.isEmpty { return nil }
+        var total = 0
+        for p in d.split(separator: ":") {
+            guard let n = Int(p.trimmingCharacters(in: .whitespaces)) else { return nil }
+            total = total * 60 + n
+        }
+        return total
+    }
+
+    /// Drops Shorts and tiny clips and titles with an "exclude" word; keeps only "include" matches when set.
+    /// A rule that would empty the list is ignored, so a wrong filter never leaves a show blank.
+    static func apply(_ eps: [Episode], to show: Show) -> [Episode] {
+        var base = eps.filter { e in
+            let t = e.title.lowercased()
+            guard let s = seconds(e.duration), s >= 60 else { return false }
+            if t.contains("#shorts") || t.contains("#short") || t.contains("livestream")
+                || t.contains("live stream") || t.contains("24/7") { return false }
+            return !show.exclude.contains { t.contains($0) }
+        }
+        if base.isEmpty { base = eps }
+        if show.include.isEmpty { return base }
+        let keep = base.filter { e in let t = e.title.lowercased(); return show.include.contains { t.contains($0) } }
+        return keep.isEmpty ? base : keep
+    }
 }
 
 enum ShowParser {
@@ -53,11 +83,14 @@ enum ShowParser {
             if en == nil && sr == nil { continue }
             let tEn = (o["title_en"] as? String) ?? "Show"
             let tSr = (o["title_sr"] as? String) ?? tEn
-            out.append(Show(id: "\(custom ? "c" : "b")-\(tEn)-\(en ?? "")-\(sr ?? "")",
+            var show = Show(id: "\(custom ? "c" : "b")-\(tEn)-\(en ?? "")-\(sr ?? "")",
                             titleEn: tEn, titleSr: tSr,
                             year: (o["year"] as? Int) ?? 0,
                             color: Color(hex: (o["color"] as? String) ?? "#5C6BC0"),
-                            listEn: en, listSr: sr, custom: custom))
+                            listEn: en, listSr: sr, custom: custom)
+            show.include = (o["include"] as? [String] ?? []).map { $0.lowercased() }
+            show.exclude = (o["exclude"] as? [String] ?? []).map { $0.lowercased() }
+            out.append(show)
         }
         return out
     }

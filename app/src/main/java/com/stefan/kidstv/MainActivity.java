@@ -75,6 +75,8 @@ public class MainActivity extends Activity {
         String listEn; // null if no English source
         String listSr; // null if no Serbian source
         boolean custom; // added/imported by a parent (can be removed)
+        List<String> include = new ArrayList<>(); // keep only titles containing one of these
+        List<String> exclude = new ArrayList<>(); // drop titles containing any of these
     }
 
     private static final String PAGE =
@@ -382,6 +384,77 @@ public class MainActivity extends Activity {
     }
 
     /** Parses a shows.json-style array. Entries without a valid source are skipped. */
+    private static void readWords(JSONArray a, List<String> out) {
+        if (a == null) {
+            return;
+        }
+        for (int i = 0; i < a.length(); i++) {
+            String w = a.optString(i, "").trim().toLowerCase(java.util.Locale.ROOT);
+            if (!w.isEmpty()) {
+                out.add(w);
+            }
+        }
+    }
+
+    private static int seconds(String dur) {
+        if (dur == null || dur.isEmpty()) {
+            return -1;
+        }
+        int total = 0;
+        for (String part : dur.split(":")) {
+            try {
+                total = total * 60 + Integer.parseInt(part.trim());
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Keeps real episodes: drops Shorts and tiny clips, titles with an "exclude" word, and (when the show
+     * has an "include" list) anything that doesn't match it. A rule that would empty the list is ignored,
+     * so a wrong filter can never leave a show blank.
+     */
+    private static List<Ep> filterEpisodes(List<Ep> in, Show s) {
+        List<Ep> base = new ArrayList<>();
+        for (Ep e : in) {
+            String t = e.title.toLowerCase(java.util.Locale.ROOT);
+            int sec = seconds(e.dur);
+            if (sec < 60 || t.contains("#shorts") || t.contains("#short") || t.contains("livestream")
+                    || t.contains("live stream") || t.contains("24/7")) {
+                continue;
+            }
+            boolean bad = false;
+            for (String w : s.exclude) {
+                if (t.contains(w)) {
+                    bad = true;
+                    break;
+                }
+            }
+            if (!bad) {
+                base.add(e);
+            }
+        }
+        if (base.isEmpty()) {
+            base = in;
+        }
+        if (s.include.isEmpty()) {
+            return base;
+        }
+        List<Ep> keep = new ArrayList<>();
+        for (Ep e : base) {
+            String t = e.title.toLowerCase(java.util.Locale.ROOT);
+            for (String w : s.include) {
+                if (t.contains(w)) {
+                    keep.add(e);
+                    break;
+                }
+            }
+        }
+        return keep.isEmpty() ? base : keep;
+    }
+
     private List<Show> parseShows(String json, boolean custom) {
         List<Show> out = new ArrayList<>();
         try {
@@ -408,6 +481,8 @@ public class MainActivity extends Activity {
                     s.titleSr = "Show";
                 }
                 s.year = o.optInt("year", 0);
+                readWords(o.optJSONArray("include"), s.include);
+                readWords(o.optJSONArray("exclude"), s.exclude);
                 try {
                     s.color = Color.parseColor(o.optString("color", "#3949AB"));
                 } catch (IllegalArgumentException e) {
@@ -1395,13 +1470,14 @@ public class MainActivity extends Activity {
             public void run() {
                 final List<Ep> got = new ArrayList<>();
                 fetchPlaylist(listId, got);
+                final List<Ep> shown = filterEpisodes(got, s);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         if (!inEpisodes || !listId.equals(curList)) {
                             return;
                         }
-                        showEpisodes(got);
+                        showEpisodes(shown);
                     }
                 });
             }
@@ -1523,7 +1599,19 @@ public class MainActivity extends Activity {
     private void playEpisode(int i) {
         lastEp = i;
         fromEpisodes = true;
-        String html = PAGE.replace("__LIST__", curList).replace("__IDX__", String.valueOf(i));
+        // Play exactly the episodes shown (after filtering), starting from the chosen one.
+        StringBuilder rest = new StringBuilder();
+        int end = Math.min(eps.size(), i + 200);
+        for (int k = i + 1; k < end; k++) {
+            if (rest.length() > 0) {
+                rest.append(',');
+            }
+            rest.append(eps.get(k).id);
+        }
+        String html = PAGE.replace("listType:'playlist',list:'__LIST__',",
+                "playlist:'" + rest + "',")
+                .replace("player=new YT.Player('p',{", "player=new YT.Player('p',{videoId:'" + eps.get(i).id + "',")
+                .replace("__IDX__", "0");
         web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null);
         showPlayer();
     }

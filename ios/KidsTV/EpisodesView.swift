@@ -9,8 +9,7 @@ struct EpisodesView: View {
 
     struct PlayRequest: Identifiable {
         let id = UUID()
-        let list: String
-        let index: Int
+        let ids: [String]
     }
 
     var body: some View {
@@ -29,7 +28,7 @@ struct EpisodesView: View {
                     GlassGroup(spacing: 12) {
                         LazyVStack(spacing: 12) {
                             ForEach(Array(episodes.enumerated()), id: \.element.id) { i, ep in
-                                Button { play = PlayRequest(list: list, index: i) } label: {
+                                Button { play = PlayRequest(ids: Array(episodes[i...].prefix(200)).map { $0.id }) } label: {
                                     EpisodeRow(index: i, episode: ep)
                                 }
                                 .buttonStyle(.plain)
@@ -45,11 +44,11 @@ struct EpisodesView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task(id: list) {
             loading = true
-            episodes = await YouTubeList.fetch(list)
+            episodes = EpisodeFilter.apply(await YouTubeList.fetch(list), to: show)
             loading = false
         }
         .fullScreenCover(item: $play) { r in
-            PlayerScreen(list: r.list, index: r.index)
+            PlayerScreen(ids: r.ids)
         }
     }
 }

@@ -10,15 +10,14 @@ final class PlayerController: ObservableObject {
 struct PlayerScreen: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var ctl = PlayerController()
-    let list: String
-    let index: Int
+    let ids: [String]
     @State private var paused = false
     @State private var showControls = true
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            YouTubePlayer(list: list, index: index, ctl: ctl).ignoresSafeArea()
+            YouTubePlayer(ids: ids, ctl: ctl).ignoresSafeArea()
 
             // Swallows every touch so a child can't reach YouTube's own buttons.
             Color.black.opacity(0.001).ignoresSafeArea()
@@ -55,8 +54,7 @@ struct PlayerScreen: View {
 }
 
 struct YouTubePlayer: UIViewRepresentable {
-    let list: String
-    let index: Int
+    let ids: [String]
     let ctl: PlayerController
 
     func makeCoordinator() -> Coord { Coord(ctl) }
@@ -86,8 +84,10 @@ struct YouTubePlayer: UIViewRepresentable {
         w.navigationDelegate = context.coordinator
         w.isUserInteractionEnabled = false
         ctl.web = w
-        let html = Self.page.replacingOccurrences(of: "__LIST__", with: list)
-            .replacingOccurrences(of: "__IDX__", with: String(index))
+        let first = ids.first ?? ""
+        let rest = ids.dropFirst().joined(separator: ",")
+        let html = Self.page.replacingOccurrences(of: "__VID__", with: first)
+            .replacingOccurrences(of: "__REST__", with: rest)
         w.loadHTMLString(html, baseURL: URL(string: "https://www.youtube.com"))
         return w
     }
@@ -103,11 +103,11 @@ struct YouTubePlayer: UIViewRepresentable {
     var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
     function fail(){try{window.webkit.messageHandlers.kids.postMessage('failed');}catch(x){}}
     function onYouTubeIframeAPIReady(){
-     player=new YT.Player('p',{width:'100%',height:'100%',
-      playerVars:{listType:'playlist',list:'__LIST__',autoplay:1,controls:0,disablekb:1,fs:0,rel:0,
+     player=new YT.Player('p',{width:'100%',height:'100%',videoId:'__VID__',
+      playerVars:{playlist:'__REST__',autoplay:1,controls:0,disablekb:1,fs:0,rel:0,
        modestbranding:1,iv_load_policy:3,playsinline:1,loop:1,origin:'https://www.youtube.com'},
       events:{
-       onReady:function(e){try{if(__IDX__>0){e.target.playVideoAt(__IDX__);}e.target.playVideo();}catch(x){}},
+       onReady:function(e){try{e.target.playVideo();}catch(x){}},
        onStateChange:function(e){if(e.data===1){errs=0;stuck=0;}},
        onError:function(e){errs++;if(errs>=6){fail();}else{try{player.nextVideo();}catch(x){}}}
       }});
