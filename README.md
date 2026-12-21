@@ -37,6 +37,8 @@ The built-in list only uses official channels run by the shows' own owners. Noth
 - **Android TV, Android phones and tablets**: the `app/` folder. One APK works on all of them: remote (D-pad) on TV, touch on phones and tablets.
 - **iPhone and iPad (iOS / iPadOS)**: the `ios/` folder. A native SwiftUI app. On iOS and iPadOS 26 and later it uses Apple's Liquid Glass. On iOS 17 and 18 it falls back to a frosted material.
 
+- **Mac**: the same `ios/` app, built as a Mac app (Mac Catalyst) for Apple Silicon Macs. Handy for testing on a computer.
+
 Same show list, same parents-only gate, same episode lists on every platform.
 
 ## Install (sideload)
@@ -44,6 +46,8 @@ Same show list, same parents-only gate, same episode lists on every platform.
 **Android:** open the Actions tab, run "Build APK", download the `KidsTV-apk` artifact, copy the APK to the device and install it (allow "install unknown apps"). Open **Kids TV** from the launcher.
 
 **iPhone / iPad:** open the Actions tab, run "Build iOS", download the `KidsTV-ipa` artifact. The .ipa is unsigned, so install it with a sideloading tool that signs it with your own Apple ID (for example AltStore or Sideloadly). Free Apple IDs need re-signing every 7 days.
+
+**Mac:** open the Actions tab, run "Build Mac", download the `KidsTV-mac` artifact and unzip it. The app is ad-hoc signed, not notarized, so macOS will block the first launch. Either right-click the app and choose Open, or run `xattr -cr KidsTV.app` in Terminal first. Apple Silicon only.
 
 On iPhone and iPad, turn on **Guided Access** (Settings > Accessibility) so a child can't leave the app.
 
