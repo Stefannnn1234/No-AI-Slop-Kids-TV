@@ -3,6 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Lets Kids TV see LittleStarOS, the kids' tablet home screen, when it is installed. -->
+    <queries>
+        <package android:name="com.stefan.littlestar" />
+    </queries>
+
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />

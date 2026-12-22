@@ -168,6 +168,17 @@ public class MainActivity extends Activity {
     private TextView importButton;
     private TextView onlineButton;
     private int cols = 4;
+    // LittleStarOS (the kids' tablet): which shows parents turned off, and whether a child is holding the tablet.
+    private static final android.net.Uri KIOSK = android.net.Uri.parse("content://com.stefan.littlestar.rules");
+    private final java.util.HashSet<String> kioskHidden = new java.util.HashSet<>();
+    private boolean kioskChild = false;
+    private TextView homeButton;
+    private final android.database.ContentObserver kioskChanged = new android.database.ContentObserver(handler) {
+        @Override
+        public void onChange(boolean self) {
+            syncKiosk();
+        }
+    };
     private String lang = "sr";
     private FrameLayout playerLayer;
     private WebView web;
@@ -227,6 +238,11 @@ public class MainActivity extends Activity {
         }
         handleSend(getIntent());
         syncRemote(false);
+        try {
+            getContentResolver().registerContentObserver(KIOSK, true, kioskChanged);
+        } catch (SecurityException e) {
+            // LittleStarOS is not on this device (a TV, for example).
+        }
     }
 
     // ---------------------------------------------------------------- data
@@ -298,6 +314,51 @@ public class MainActivity extends Activity {
         shows.addAll(parseShows(saved, true));
         shows.addAll(parseShows(getSharedPreferences("kidstv", MODE_PRIVATE)
                 .getString("remote_cache", "[]"), false));
+    }
+
+    /** Trades lists with LittleStarOS. Does nothing on devices without it. */
+    private void syncKiosk() {
+        JSONArray all = new JSONArray();
+        try {
+            for (Show s : shows) {
+                all.put(new JSONObject().put("en", s.titleEn).put("sr", s.titleSr));
+            }
+        } catch (org.json.JSONException e) {
+            return;
+        }
+        Bundle b;
+        try {
+            b = getContentResolver().call(KIOSK, "sync", all.toString(), null);
+        } catch (IllegalArgumentException | SecurityException e) {
+            b = null;
+        }
+        if (b == null) {
+            return;
+        }
+        String[] h = b.getStringArray("hidden");
+        java.util.HashSet<String> hidden = new java.util.HashSet<>();
+        if (h != null) {
+            hidden.addAll(java.util.Arrays.asList(h));
+        }
+        String l = "en".equals(b.getString("lang")) ? "en" : "sr";
+        boolean child = !b.getBoolean("parent");
+        if (hidden.equals(kioskHidden) && l.equals(lang) && child == kioskChild) {
+            return;
+        }
+        boolean stop = !kioskHidden.containsAll(hidden);
+        kioskHidden.clear();
+        kioskHidden.addAll(hidden);
+        lang = l;
+        kioskChild = child;
+        if (stop && (playing || inEpisodes)) {
+            // A show was just turned off: go back to the list, it might be the one playing.
+            fromEpisodes = false;
+            closePlayer();
+            inEpisodes = false;
+            epLayer.setVisibility(View.GONE);
+            home.setVisibility(View.VISIBLE);
+        }
+        rebuildGrid();
     }
 
     /** Online list: a shows.json hosted anywhere (for example a GitHub gist). Lets a parent add shows from any network. */
@@ -573,6 +634,16 @@ public class MainActivity extends Activity {
         title.setPadding(dp(8), 0, 0, 0);
         top.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        homeButton = makeTopButton(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        homeButton.setText("\uD83C\uDFE0");
+        homeButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        top.addView(homeButton, topButtonParams());
+
         langButton = makeTopButton(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -667,11 +738,18 @@ public class MainActivity extends Activity {
         importButton.setText(isSr() ? "Uvezi fajl" : "Import file");
         onlineButton.setText(isSr() ? "Online lista" : "Online list");
 
+        homeButton.setVisibility(kioskChild ? View.VISIBLE : View.GONE);
+        int tools = kioskChild ? View.GONE : View.VISIBLE;
+        langButton.setVisibility(tools);
+        addButton.setVisibility(tools);
+        importButton.setVisibility(tools);
+        onlineButton.setVisibility(tools);
+
         rows.removeAllViews();
         tiles.clear();
         visible.clear();
         for (Show s : shows) {
-            if (listFor(s) != null) {
+            if (listFor(s) != null && !kioskHidden.contains(s.titleEn)) {
                 visible.add(s);
             }
         }
@@ -1913,11 +1991,13 @@ public class MainActivity extends Activity {
         if (web != null) {
             web.onResume();
         }
+        syncKiosk();
     }
 
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        getContentResolver().unregisterContentObserver(kioskChanged);
         if (web != null) {
             web.destroy();
         }
